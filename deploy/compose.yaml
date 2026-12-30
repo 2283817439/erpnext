@@ -14,7 +14,7 @@
 name: erpnext-panhub
 
 x-app-image: &app_image
-  image: panhub/erpnext:panhub-dev-china2
+  image: panhub/erpnext:panhub-dev-china3
   build:
     context: .
     dockerfile: Containerfile
@@ -108,34 +108,35 @@ services:
     restart: "no"
 
   # First run: new site with erpnext then erpnext_china installed in
-  # that order (bench new-site accepts repeated --install-app).
-  # Re-run on an existing site: install-app erpnext_china only.
-  # Frappe's installer is idempotent here: if erpnext_china is already
-  # installed it prints "already installed" and exits 0 without
-  # reinstalling, so an older site (created before erpnext_china was
-  # added) picks it up in place and a current site is a no-op.
+  # that order (bench new-site accepts repeated --install-app), fully
+  # non-interactive: db root and admin passwords come from .env.
+  # Re-run on an existing or half-installed site (site_config.json
+  # present, e.g. frappe installed but the app installs never ran):
+  # install-app erpnext then erpnext_china. Frappe's installer is
+  # idempotent here: an already-installed app prints "already
+  # installed" and exits 0, so re-runs resume instead of failing.
+  # NOTE: literal block scalar (|), not folded (>). With folded,
+  # the extra-indented bench new-site continuation lines keep their
+  # newlines, so bench ran with no flags (interactive password
+  # prompts) and the flags became separate shell commands
+  # ("--mariadb-user-host-login-scope=%: command not found").
   create-site:
     <<: *backend
     profiles: ["init"]
     entrypoint: ["bash", "-ec"]
     command:
-      - >
-        if [ -d "sites/$$SITE_NAME" ]; then
-          echo "site $$SITE_NAME already exists, ensuring erpnext_china is installed";
-          bench --site "$$SITE_NAME" install-app erpnext_china;
-          bench --site "$$SITE_NAME" clear-cache;
+      - |
+        if [ -f "sites/$$SITE_NAME/site_config.json" ]; then
+          echo "site $$SITE_NAME already exists, ensuring erpnext + erpnext_china are installed"
+          bench --site "$$SITE_NAME" install-app erpnext
+          bench --site "$$SITE_NAME" install-app erpnext_china
         else
-          bench new-site "$$SITE_NAME"
-            --mariadb-user-host-login-scope='%'
-            --db-root-password "$$DB_ROOT_PASSWORD"
-            --admin-password "$$ADMIN_PASSWORD"
-            --install-app erpnext
-            --install-app erpnext_china;
-          bench --site "$$SITE_NAME" set-config developer_mode 1;
-          bench --site "$$SITE_NAME" clear-cache;
-        fi;
-        bench --site "$$SITE_NAME" list-apps;
-        echo "CREATE_SITE_DONE $$SITE_NAME";
+          bench new-site "$$SITE_NAME" --db-root-password="$$DB_ROOT_PASSWORD" --admin-password="$$ADMIN_PASSWORD" --mariadb-user-host-login-scope='%' --install-app erpnext --install-app erpnext_china
+        fi
+        bench --site "$$SITE_NAME" set-config developer_mode 1
+        bench --site "$$SITE_NAME" clear-cache
+        bench --site "$$SITE_NAME" list-apps
+        echo "CREATE_SITE_DONE $$SITE_NAME"
     environment:
       SITE_NAME: ${SITE_NAME:-frontend}
       DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
