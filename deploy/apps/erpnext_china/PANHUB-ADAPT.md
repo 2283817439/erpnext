@@ -95,3 +95,10 @@
 6. `after_install` 改系统设置（语言 zh、国家 China、币种 CNY、时区 Asia/Chongqing、禁用四舍五入与英文大写、停用非中文 UOM 等）只在未完成初始化时执行；已初始化站点后装本 app 的行为（仅图标）未实测。系统设置字段名在 v17 是否仍存在未逐个核。
 7. doctype_js 三个脚本（采购订单/销售订单/销售发票）与 v17 Desk 前端 API 的兼容未验。
 8. 上游 develop 仍在变（17.0.0-dev）：override 目标函数若再改签名/语义，本适配需复核；建议每次 merge 上游 develop 后重跑本文件核查表。
+
+## 2026-12-31 实测修复：after_install 找不到「中国财务报表」
+
+- 现象：用户站点续装时 erpnext 已装，erpnext_china 在 `after_install -> desktop_icons.ensure_desktop_icons` 插入 Desktop Icon 时报 `LinkValidationError: 找不到链接至: 中国财务报表`。
+- 根因：包内 Workspace 定义在 `erpnext_china/erpnext_china/workspace/中国财务报表/中国财务报表.json`，但 v17 develop 安装钩子执行时标准 Workspace / Workspace Sidebar 记录可能尚未同步；Desktop Icon 的 `link_type="Workspace Sidebar"`、`link_to="中国财务报表"` 是动态链接，插入即校验同名 Workspace Sidebar 存在，原代码只在 Workspace 已存在时更新图标、没有先补齐链接落点，半装站点每次续装都会卡在同一处。
+- 修复：`desktop_icons.ensure_desktop_icons` 先按包内 JSON 幂等补齐 Workspace（完整定义失败时退最小定义，后续 migrate 同步完整定义），再按当前表字段幂等补齐同名 Workspace Sidebar，最后才创建/更新 Desktop Icon；字段均按 `get_table_columns` 过滤，兼容字段增减。镜像标签 bump 至 `panhub-dev-china4` 防旧镜像复用。
+- 本地验证：stub frappe 模拟半装站点（Workspace/Sidebar/Icon 均缺失且 Desktop Icon 做动态链接校验），连续执行两次均成功且只生成一条中国财务报表 Workspace、Workspace Sidebar、Desktop Icon；Python 编译通过。未真 bench 装机，等用户不清卷重跑 create-site 实测。

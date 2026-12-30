@@ -14,7 +14,7 @@
 name: erpnext-panhub
 
 x-app-image: &app_image
-  image: panhub/erpnext:panhub-dev-china3
+  image: panhub/erpnext:panhub-dev-china4
   build:
     context: .
     dockerfile: Containerfile
