@@ -187,7 +187,12 @@ COPY --chown=frappe:0 apps/erpnext_china /home/frappe/frappe-bench/apps/erpnext_
 RUN cd /home/frappe/frappe-bench && \
   rm -rf apps/erpnext_china/.git && \
   find apps/erpnext_china -name __pycache__ -type d -prune -exec rm -rf {} + && \
-  if ! grep -qx erpnext_china sites/apps.txt; then echo erpnext_china >> sites/apps.txt; fi && \
+  if ! grep -qx erpnext_china sites/apps.txt; then \
+    if [ -s sites/apps.txt ] && [ -n "$(tail -c 1 sites/apps.txt)" ]; then printf '\n' >> sites/apps.txt; fi; \
+    printf 'erpnext_china\n' >> sites/apps.txt; \
+  fi && \
+  grep -qx erpnext_china sites/apps.txt && \
+  ! grep -q erpnexterpnext_china sites/apps.txt && \
   ./env/bin/pip install -e apps/erpnext_china && \
   if [ -f apps/erpnext_china/pnpm-lock.yaml ]; then \
     (cd apps/erpnext_china && pnpm install --frozen-lockfile --config.confirm-modules-purge=false); \
@@ -211,7 +216,10 @@ WORKDIR /home/frappe/frappe-bench
 RUN ls -1 apps && \
   test -d apps/erpnext_china/erpnext_china && \
   test -f apps/erpnext_china/pyproject.toml && \
-  ls -1 apps | grep -qx erpnext_china || { echo "BUILD GATE FAILED: erpnext_china missing from final image apps/"; exit 1; }
+  grep -qx erpnext sites/apps.txt && \
+  grep -qx erpnext_china sites/apps.txt && \
+  ! grep -q erpnexterpnext_china sites/apps.txt && \
+  ls -1 apps | grep -qx erpnext_china || { echo "BUILD GATE FAILED: erpnext_china missing from final image apps/ or sites/apps.txt malformed"; cat sites/apps.txt; exit 1; }
 
 # Keep the COPY destination group-writable and move assets to image-layer storage
 RUN chmod g=u /home/frappe/frappe-bench && \
