@@ -245,19 +245,29 @@ def code128_svg(text, module=2, height=48, show_text=True):
 	)
 
 
-def qr_svg(text, scale=4):
-	"""二维码 SVG：优先 Frappe 已带 PyQRCode；缺失返回 (None, 原因)，不伪造。"""
+def qr_svg(text, scale=4, error_level="Q", margin=2):
+	"""二维码 SVG：优先 Frappe 已带 PyQRCode；缺失返回 (None, 原因)，不伪造。
+
+	error_level 纠错等级 L/M/Q/H（借 yudao qrcode 组件 props 思路，
+	标签耐磨损默认 Q）；margin 静区模块数。
+	"""
 	if not text:
 		return None, "二维码内容为空"
+	level = str(error_level or "Q").upper()
+	if level not in ("L", "M", "Q", "H"):
+		return None, f"纠错等级须为 L/M/Q/H，收到 {error_level}"
 	try:
 		import pyqrcode
 	except ImportError:
 		return None, "服务端未安装 PyQRCode（Frappe 依赖，部署环境应有），预览降级占位"
-	qr = pyqrcode.create(str(text), error="M")
+	try:
+		qr = pyqrcode.create(str(text), error=level)
+	except Exception as exc:  # 内容过长等：明示，不降级伪造
+		return None, f"二维码内容超出容量（纠错 {level}）：{exc}"
 	# pyqrcode code 为 0/1 行列
 	rows = qr.code
 	n = len(rows)
-	quiet = 2
+	quiet = max(0, int(margin or 0))
 	size = (n + quiet * 2) * scale
 	rects = []
 	for r, row in enumerate(rows):

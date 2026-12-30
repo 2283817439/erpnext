@@ -54,8 +54,28 @@
 		<!-- 第二步 -->
 		<section v-if="step === 2">
 			<div v-html="previewHtml"></div>
-			<Barcode128 v-if="label && label.barcode" :text="label.barcode" />
-			<QrCode v-if="label && label.qr" :text="label.qr" />
+			<Barcode128
+				v-if="label && label.barcode"
+				ref="barcodeRef"
+				:content="label.barcode"
+				format="CODE128"
+				@error="onCodeError"
+			/>
+			<QrCode
+				v-if="label && label.qr"
+				ref="qrRef"
+				:text="label.qr"
+				error-correction-level="Q"
+				@error="onCodeError"
+			/>
+			<div>
+				<button v-if="label && label.barcode" class="btn btn-default" @click="downloadBarcode">
+					下载一维码 PNG
+				</button>
+				<button v-if="label && label.qr" class="btn btn-default" @click="downloadQr">
+					下载二维码 PNG
+				</button>
+			</div>
 			<button class="btn btn-default" @click="step = 1">上一步</button>
 			<button class="btn btn-primary" @click="goPrinters">下一步：选打印机</button>
 		</section>
@@ -114,6 +134,28 @@ const itemQuery = ref("");
 const warehouseQuery = ref("");
 const previewHtml = ref("");
 const label = ref(null);
+const barcodeRef = ref(null);
+const qrRef = ref(null);
+
+function onCodeError(e) {
+	error.value = `条码预览异常：${(e && e.message) || e}`;
+}
+
+async function downloadBarcode() {
+	try {
+		await barcodeRef.value.downloadPng();
+	} catch (e) {
+		onCodeError(e);
+	}
+}
+
+async function downloadQr() {
+	try {
+		await qrRef.value.downloadPng();
+	} catch (e) {
+		onCodeError(e);
+	}
+}
 const printerName = ref("");
 const copies = ref(1);
 const form = ref({

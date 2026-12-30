@@ -126,27 +126,72 @@ class OfflineQueue {
         _kQueue, jsonEncode(items.map((e) => e.toJson()).toList()));
   }
 
-  /// 按入队顺序逐条提交；成功（含服务端 duplicate）出队，
-  /// 首条失败即停（保序，避免后单先记账），失败原因写回队列。
+  /// 批量提交（连续扫码整批同步）：服务端逐条 client_ref 去重，
+  /// 只把回报 ok（含 duplicate）的出队，失败条目留队并写回原因。
+  /// 批量接口不可用（旧服务端 404）时回退逐条保序提交。
   Future<FlushResult> flush(ErpNextClient client) async {
     final items = list();
-    var sent = 0;
-    String? error;
-    while (items.isNotEmpty) {
-      final op = items.first;
-      try {
-        await client.submitOperation(op.toRequest());
-        items.removeAt(0);
-        sent++;
-        await _save(items);
-      } on ApiException catch (e) {
-        op.attempts++;
-        op.lastError = e.toString();
-        error = e.toString();
-        await _save(items);
-        break;
-      }
+    if (items.isEmpty) {
+      return const FlushResult(sent: 0, remaining: 0);
     }
-    return FlushResult(sent: sent, remaining: items.length, error: error);
+    try {
+      final results = await client.submitBatch(
+        items.map((op) => op.toRequest()).toList(),
+      );
+      final okRefs = <String>{};
+      final errors = <String, String>{};
+      for (final r in results) {
+        final ref = '${r['client_ref']}';
+        if (r['ok'] == true) {
+          okRefs.add(ref);
+        } else {
+          errors[ref] = '${r['error'] ?? '服务端回报失败'}';
+        }
+      }
+      var sent = 0;
+      items.removeWhere((op) {
+        if (okRefs.contains(op.clientRef)) {
+          sent++;
+          return true;
+        }
+        op.attempts++;
+        op.lastError = errors[op.clientRef] ?? '服务端未回报该条';
+        return false;
+      });
+      await _save(items);
+      return FlushResult(
+        sent: sent,
+        remaining: items.length,
+        error: items.isEmpty ? null : items.first.lastError,
+      );
+    } on ApiException catch (e) {
+      if (e.isNetworkError || e.isAuthError) {
+        for (final op in items) {
+          op.attempts++;
+          op.lastError = e.toString();
+        }
+        await _save(items);
+        return FlushResult(sent: 0, remaining: items.length, error: '$e');
+      }
+      // 批量接口未就绪：逐条保序回退
+      var sent = 0;
+      String? error;
+      while (items.isNotEmpty) {
+        final op = items.first;
+        try {
+          await client.submitOperation(op.toRequest());
+          items.removeAt(0);
+          sent++;
+          await _save(items);
+        } on ApiException catch (e2) {
+          op.attempts++;
+          op.lastError = e2.toString();
+          error = e2.toString();
+          await _save(items);
+          break;
+        }
+      }
+      return FlushResult(sent: sent, remaining: items.length, error: error);
+    }
   }
 }

@@ -116,7 +116,7 @@ class ErpNextClient {
 
   /// 扫码查询物料/批次。
   ///
-  /// 先调业务 whitelist `pda_lookup`（TODO 后端未实现，见 README 接口契约）；
+  /// 先调业务 whitelist `pda_lookup`（服务端分类 code_type）；
   /// 未实现（404）或无此方法时回退原生资源接口：先按批次号查 Batch，
   /// 再按物料编码查 Item。回退命中的 [LookupResult.source] 会明示来源。
   Future<LookupResult> lookup(String code) async {
@@ -124,7 +124,7 @@ class ErpNextClient {
     if (trimmed.isEmpty) throw ApiException('条码为空');
     try {
       final body = await _postJson(
-        '/api/method/erpnext.panhub_warehouse.api.pda_lookup',
+        '/api/method/erpnext.panhub_warehouse.pda_api.pda_lookup',
         {'code': trimmed},
       );
       return LookupResult(source: 'pda_lookup', data: _asMap(body['message']));
@@ -144,42 +144,58 @@ class ErpNextClient {
     }
     // TODO(联调核): Item 条码子表（Item Barcode）查询未接；扫到的是箱码/条码
     // 而非物料编码时此处查不到，须后端 pda_lookup 统一解析后才算接通。
-    throw ApiException('未查到物料/批次：$trimmed（业务接口 pda_lookup 未实现）',
+    throw ApiException('未查到物料/批次：$trimmed',
         statusCode: 404);
   }
 
   /// 取服务端生成的标签原始指令（ESC/POS / TSPL / ZPL 字节的 base64）。
   ///
-  /// TODO 后端未实现：契约见 README，期望 message = {raw_base64, format, size}。
-  /// 未实现时抛错明示，绝不本地拼假标签冒充。
+  /// 期望 message 含 raw_base64；缺失时抛错明示，绝不本地拼假标签。
   Future<({String rawBase64, String format})> fetchLabelRaw({
     required String code,
     required String size,
   }) async {
     final body = await _postJson(
-      '/api/method/erpnext.panhub_warehouse.api.label_raw',
-      {'code': code, 'size': size},
+      '/api/method/erpnext.panhub_warehouse.pda_api.label_raw',
+      {
+        'payload': {'batch_no': code, 'label_size': size},
+      },
     );
     final msg = _asMap(body['message']);
     final raw = msg['raw_base64'];
     if (raw is! String || raw.isEmpty) {
       throw ApiException('label_raw 响应缺 raw_base64（后端未按契约实现）');
     }
-    return (rawBase64: raw, format: '${msg['format'] ?? 'unknown'}');
+    return (rawBase64: raw, format: '${msg['command_set'] ?? msg['format'] ?? 'unknown'}');
   }
 
   /// 提交一条 PDA 作业（离线队列重试也走这里）。
   ///
   /// [payload] 必须含 client_ref；服务端须按 client_ref 唯一去重，
   /// 重复提交返回 message={ok:true, duplicate:true}，本端视为成功出队。
-  /// TODO 后端未实现：契约见 README「接口契约」。
   Future<Map<String, dynamic>> submitOperation(
       Map<String, dynamic> payload) async {
     final body = await _postJson(
-      '/api/method/erpnext.panhub_warehouse.api.pda_submit',
+      '/api/method/erpnext.panhub_warehouse.pda_api.pda_submit',
       payload,
     );
     return _asMap(body['message']);
+  }
+
+  /// 连续扫码批量提交：服务端逐条 client_ref 去重、逐条回报。
+  /// 返回每条结果（ok/duplicate/error），调用方只把 ok 的出队。
+  Future<List<Map<String, dynamic>>> submitBatch(
+      List<Map<String, dynamic>> items) async {
+    final body = await _postJson(
+      '/api/method/erpnext.panhub_warehouse.pda_api.pda_submit_batch',
+      {'items': items},
+    );
+    final msg = _asMap(body['message']);
+    final results = msg['results'];
+    if (results is List) {
+      return results.map((e) => _asMap(e)).toList();
+    }
+    throw ApiException('pda_submit_batch 响应缺 results');
   }
 
   Future<Map<String, dynamic>> _getJson(String path) async {

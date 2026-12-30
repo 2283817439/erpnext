@@ -115,19 +115,19 @@ rem 产物：build\app\outputs\flutter-apk\app-release.apk
 
 | 接口 | 请求 | 期望 `message` | 未实现时壳行为 |
 |---|---|---|---|
-| `erpnext.panhub_warehouse.api.pda_lookup` | POST `{code}` | 物料/批次信息 map（含 `item_code`、`batch_no` 等） | 回退原生 `GET /api/resource/Batch/<code>`、`Item/<code>`，来源明示 |
-| `erpnext.panhub_warehouse.api.label_raw` | POST `{code, size}`，size ∈ `40x30/60x40/100x60/100x130` | `{raw_base64, format}`，format 如 `tspl`/`escpos`/`zpl` | 打印报错明示，不本地拼标签 |
-| `erpnext.panhub_warehouse.api.pda_submit` | POST `{client_ref, type, code, ...}` | `{ok: true}`；重复 `client_ref` 返回 `{ok: true, duplicate: true}` | 作业留在离线队列，显示失败原因 |
+| `erpnext.panhub_warehouse.pda_api.pda_lookup` | POST `{code}` | 物料/批次信息 map（含 `item_code`、`batch_no` 等） | 回退原生 `GET /api/resource/Batch/<code>`、`Item/<code>`，来源明示 |
+| `erpnext.panhub_warehouse.pda_api.label_raw` | POST `{code, size}`，size ∈ `40x30/60x40/100x60/100x130` | `{raw_base64, format}`，format 如 `tspl`/`escpos`/`zpl` | 打印报错明示，不本地拼标签 |
+| `erpnext.panhub_warehouse.pda_api.pda_submit` | POST `{client_ref, type, code, ...}` | `{ok: true}`；重复 `client_ref` 返回 `{ok: true, duplicate: true}` | 作业留在离线队列，显示失败原因 |
 
 幂等要求（服务端必须做）：`client_ref` 建唯一约束；同一 `client_ref` 重复提交
 不重复记账、返回 `duplicate: true`，壳据此出队。壳侧 `client_ref` 入队时生成、
-重试/重启不变，队列按序发送、首条失败即停。
+重试/重启不变，批量同步走 `pda_submit_batch` 逐条去重，只出队回报 ok 的条目；批量接口不可用时回退逐条保序。
 
 ## 真机验证清单（未验项）
 
 - [ ] Windows 上 `flutter pub get / analyze / test / build apk` 全过（记录 Flutter 版本）
 - [ ] 登录 8105：sid cookie 提取、CSRF token 取法、写请求不被 CSRF 拦
-- [ ] 扫码查询：`pda_lookup` 实现前先验 Batch/Item 回退；箱码/条码子表查询待后端
+- [ ] 扫码查询：`pda_lookup` 服务端分类（batch/item/warehouse/unknown）实测；箱码 GS1 解析待第一期闭环
 - [ ] 广播扫码：手头 PDA 机型的广播 action/extra 是否在插件 23 种内；
       斑马 DataWedge 需在设备上配 Intent 输出；东集 SDK 机型单独验
 - [ ] 键盘楔子：扫码枪切键盘模式时输入框聚焦 + 回车触发是否顺畅
@@ -143,3 +143,10 @@ rem 产物：build\app\outputs\flutter-apk\app-release.apk
 - 蓝牙只列已配对设备，不做扫描配对；先在系统蓝牙里配对标签机。
 - 作业类型目前只有 `scan_confirm` 一种占位语义，收货/领料分步流程
   随后端第一期闭环（收货建托→标签→入库→FIFO 领料）再拆页面。
+
+## 借鉴来源（借思路新写）
+
+扫码页交互借 LBXScan（取景框/扫描线/底部大按钮/连续扫码）与
+GreaterWMS PDA 页（扫码总线/清单累计/整批确认）的思路新写，
+未复制其代码。映射表见仓根 `docs/borrowing-map.md`。
+相机预览、相册识别、闪光灯未接入，界面明示禁用。

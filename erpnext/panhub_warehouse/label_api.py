@@ -128,6 +128,15 @@ def list_printers(only_enabled=1):
 
 
 @frappe.whitelist()
+def qr_preview(text, error_level="Q", margin=2):
+	"""单二维码预览 SVG（前端 QrCode 组件用，纠错等级可调）。"""
+	svg, err = label_logic.qr_svg(
+		text, scale=4, error_level=error_level, margin=int(margin or 2)
+	)
+	return {"svg": svg or "", "error": err, "text": text or ""}
+
+
+@frappe.whitelist()
 def preview(payload):
 	"""标签预览：返回排版数据 + 服务端 HTML/SVG 预览。"""
 	data = _parse(payload)
