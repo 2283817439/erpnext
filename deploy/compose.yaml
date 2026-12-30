@@ -14,7 +14,7 @@
 name: erpnext-panhub
 
 x-app-image: &app_image
-  image: panhub/erpnext:panhub-dev
+  image: panhub/erpnext:panhub-dev-china1
   build:
     context: .
     dockerfile: Containerfile
@@ -79,8 +79,8 @@ services:
       - >
         ls -1 apps > sites/apps.txt;
         echo "apps.txt:"; cat sites/apps.txt;
-        grep -qx erpnext sites/apps.txt;
-        grep -qx erpnext_china sites/apps.txt;
+        grep -qx erpnext sites/apps.txt || { echo "ERROR: erpnext missing in image apps/ - rebuild: docker compose build"; exit 1; };
+        grep -qx erpnext_china sites/apps.txt || { echo "ERROR: erpnext_china missing in image apps/ - stale image, run: docker compose build"; ls -1 apps; exit 1; };
         bench set-config -g db_host "$$DB_HOST";
         bench set-config -gp db_port "$$DB_PORT";
         bench set-config -g redis_cache "redis://$$REDIS_CACHE";

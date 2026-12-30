@@ -205,6 +205,14 @@ COPY --from=builder --chown=frappe:0 /home/frappe/frappe-bench /home/frappe/frap
 
 WORKDIR /home/frappe/frappe-bench
 
+# Hard build gate: the vendored local app must be in the FINAL image.
+# A stale/cached image without it must fail here, not later in
+# compose configurator (apps.txt missing erpnext_china).
+RUN ls -1 apps && \
+  test -d apps/erpnext_china/erpnext_china && \
+  test -f apps/erpnext_china/pyproject.toml && \
+  ls -1 apps | grep -qx erpnext_china || { echo "BUILD GATE FAILED: erpnext_china missing from final image apps/"; exit 1; }
+
 # Keep the COPY destination group-writable and move assets to image-layer storage
 RUN chmod g=u /home/frappe/frappe-bench && \
   cp -r /home/frappe/frappe-bench/sites/assets /home/frappe/frappe-bench/assets && \
