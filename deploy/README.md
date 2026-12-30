@@ -1,4 +1,4 @@
-# 磐枢 ERPNext 最新版（develop）全新部署（端口 8105）
+# 磐枢 ERPNext 稳定版 v16 部署（端口 8105）
 
 从头写的新部署，旧 PANHUB/cork/Odoo/Yudao/Sork 部署文件一律不复用。
 
@@ -6,8 +6,8 @@
 
 | 项 | 值 |
 |---|---|
-| frappe 框架 | `frappe/frappe` 分支 `develop`（最新版，Python 3.14 / Node 24） |
-| erpnext 应用 | `2283817439/erpnext` 分支 `panhub-dev`（见 `apps.json`，起点为上游 `frappe/erpnext` `develop` 最新） |
+| frappe 框架 | `frappe/frappe` 标签 `v16.69.1`（version-16 稳定线确切版本，Python 3.14 / Node 24） |
+| erpnext 应用 | `2283817439/erpnext` 分支 `panhub-16`（见 `apps.json`，起点为上游 `frappe/erpnext` `v16.64.2`） |
 | erpnext_china 应用 | 汉化 / 中国财务独立 app，源码 vendor 在本目录 `apps/erpnext_china/`（**不在** `apps.json` 里，不从 git 拉） |
 | 镜像 | 自建：本目录本地 `Containerfile`（基于上游 `frappe_docker` custom Containerfile 钉提交 `b67b770dd90dc6062bc6c1c02f1974f2151f9188`，见其文件头说明） |
 | 数据库 / 缓存 | MariaDB 11.8 / Redis 7（cache、queue 各一） |
@@ -16,9 +16,13 @@
 
 ## 基线说明
 
-用户 2026-12-30 定版以最新版二次开发：基线为上游 `develop`（v17 开发版），
-二开分支 `panhub-dev` 已建。本目录 `deploy/` 随第一期代码进 `panhub-dev`
-分支根目录。开发版风险：上游接口会变、无稳定镜像，靠改动面最小化控制。
+用户 2026-12-31 定版改钉稳定版：基线为上游 version-16 确切版本
+（ERPNext `v16.64.2` / Frappe `v16.69.1`），二开分支 `panhub-16`。
+原 develop（v17 开发版）基线分支 `panhub-dev` 保留存档：官方原版
+`frappe_docker` 已复现 Desk 崩溃 `Unknown column 'not_a_desk_shell'`
+（官方代码与表结构对不齐，非二开问题），故避开开发版。
+注意：develop 建的站点数据库不能降级到 v16，切换必须清卷重建
+（见「清卷重建」，旧站数据会被删掉，8105 无正式数据时才做）。
 
 ## erpnext_china 接入方式
 
@@ -27,8 +31,8 @@
 `frappe_docker` 仓，本地目录进不去。所以改为本地构建：
 
 - `compose.yaml` 的 build context 改为本目录 `.`，dockerfile 为本地
-  `Containerfile`；`FRAPPE_BRANCH=develop` 与 `apps_json` secret
-  （拉 erpnext `panhub-dev`）保持不变。
+  `Containerfile`；`FRAPPE_BRANCH=v16.69.1` 与 `apps_json` secret
+  （拉 erpnext `panhub-16`）保持不变。
 - 本地 `Containerfile` 基于上游钉版形态（`resources/core/*` 为上游
   原样副本，MIT 许可证见 `resources/frappe_docker-LICENSE.txt`），
   只在 builder 阶段多一步：把 `apps/erpnext_china/` COPY 进 bench 的
@@ -71,7 +75,7 @@ powershell -ExecutionPolicy Bypass -File check.ps1
 
 ```bat
 cd /d D:\
-git clone -b panhub-dev https://github.com/2283817439/erpnext.git erpnext-panhub
+git clone -b panhub-16 https://github.com/2283817439/erpnext.git erpnext-panhub
 cd /d D:\erpnext-panhub\deploy
 copy .env.example .env
 notepad .env
@@ -93,8 +97,8 @@ start http://localhost:8105
 
 说明：
 
-- 第一次 `docker compose build` 要下载 frappe develop 与 erpnext
-  panhub-dev 并构建前端资源（本地 `apps/erpnext_china` 一并装入镜像），
+- 第一次 `docker compose build` 要下载 frappe v16.69.1 与 erpnext
+  panhub-16 并构建前端资源（本地 `apps/erpnext_china` 一并装入镜像），
   耗时较长（视网速十几分钟到更久），中途不要关窗口。
 - `create-site` 第一次建站按 erpnext → erpnext_china 顺序装两个 app；
   站点已存在时只补装 erpnext_china（已装则跳过），可重复执行。
@@ -121,7 +125,7 @@ start http://localhost:8105
    erpnext_china 提供，具体内容以该 app 实际交付为准。
 3. Desk 是 ERPNext 原生工作区（会计、库存等，中文界面），
    **还没有**磐枢仓储——这是对的，说明底座干净。
-4. 第一期业务代码合入 `panhub-dev` 后：登录 → Desk → 左侧出现「磐枢仓储」
+4. 第一期业务代码已在 `panhub-16`：登录 → Desk → 左侧出现「磐枢仓储」
    工作区 → 点开是建托/标签/FIFO 等入口首页。那时再按这一条验收。
 
 ## 常用命令（都在 D:\erpnext-panhub\deploy 里跑）

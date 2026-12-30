@@ -1,6 +1,6 @@
 # 磐枢 PANHUB · PDA 安卓壳
 
-ERPNext develop 二开（主仓 `2283817439/erpnext`，分支 `panhub-dev`）的 PDA 配套壳，
+ERPNext 稳定版 v16 二开（主仓 `2283817439/erpnext`，分支 `panhub-16`）的 PDA 配套壳，
 位于仓内 `pda/` 目录。从头新写，不迁移任何旧系统代码。
 
 功能骨架：
@@ -100,7 +100,7 @@ rem 产物：build\app\outputs\flutter-apk\app-release.apk
 
 ## 与 8105 对接配置
 
-- 服务端：ERPNext develop，deploy 端口 8105（仓内 `deploy/`）。
+- 服务端：ERPNext v16 稳定版，deploy 端口 8105（仓内 `deploy/`）。
 - 真机与服务器同一局域网，登录页服务器地址填 `http://<服务器局域网IP>:8105`
   （如 `http://192.168.1.10:8105`）；模拟器用默认 `http://10.0.2.2:8105`。
   不要在真机填 `localhost`——那是 PDA 自己。

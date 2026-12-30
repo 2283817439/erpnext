@@ -1,4 +1,11 @@
-# erpnext_china — PANHUB vendor 与 v17 适配说明
+# erpnext_china — PANHUB vendor 与适配说明（现行基线 v16 稳定版）
+
+> 2026-12-31 基线改钉稳定版（ERPNext v16.64.2 / Frappe v16.69.1，分支 panhub-16）：
+> 本 app 原本就是 v16 向，`pyproject.toml` 版本声明已恢复上游 `<17.0.0`；
+> 4 个 override 方法签名已逐字核对上游 version-16 原文，全部成立
+> （get_charts_for_country / get_chart / get_coa / get_all_nodes）。
+> 下文 v17 适配记录保留作历史，desktop_icons 的字段守卫兼容 v15-v17，不回退。
+
 
 > 本目录是第三方 app 的 vendor 副本 + 本地适配，不是 PANHUB 自研代码。
 > 上游更新时以本文件登记的改动清单为准重新核对，不要直接覆盖。

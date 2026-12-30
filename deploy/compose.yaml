@@ -1,4 +1,7 @@
-# Panhub fresh deployment on ERPNext develop (latest, v17-dev).
+# Panhub deployment on ERPNext stable v16 (pinned exact versions).
+# Baseline changed 2026-12-31: develop (v17-dev) Desk boot crashed on
+# Unknown column 'not_a_desk_shell' (upstream code/schema mismatch,
+# reproduced on unmodified official frappe_docker); pin stable instead.
 # Written from scratch 2026-12-30. No old PANHUB deployment files reused.
 #
 # Image: built from the LOCAL Containerfile in this directory (based on
@@ -6,20 +9,21 @@
 # see Containerfile header for why local). Build context is this
 # deploy/ directory so the vendored app apps/erpnext_china can be
 # COPYed into the bench.
-#   frappe        = frappe/frappe  branch develop
-#   erpnext       = 2283817439/erpnext branch panhub-dev  (see apps.json)
+#   frappe        = frappe/frappe  tag v16.69.1 (version-16 stable)
+#   erpnext       = 2283817439/erpnext branch panhub-16 (see apps.json;
+#                  based on upstream ERPNext v16.64.2)
 #   erpnext_china = local source apps/erpnext_china (NOT in apps.json)
 # Host port: 8105 -> frontend nginx 8080.
 
 name: erpnext-panhub
 
 x-app-image: &app_image
-  image: panhub/erpnext:panhub-dev-china6
+  image: panhub/erpnext:panhub-16-china1
   build:
     context: .
     dockerfile: Containerfile
     args:
-      FRAPPE_BRANCH: develop
+      FRAPPE_BRANCH: v16.69.1
       FRAPPE_PATH: https://github.com/frappe/frappe
       PYTHON_VERSION: "3.14"
       NODE_VERSION: "24"

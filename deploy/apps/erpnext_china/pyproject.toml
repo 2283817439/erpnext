@@ -8,8 +8,8 @@ requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = [
-    #"frappe >= 15.0.0 <18.0.0", # Installed and managed by bench. PANHUB local adapt: widened <17 -> <18 for develop v17, see PANHUB-ADAPT.md
-    #"erpnext >= 15.0.0 <18.0.0" # Installed and managed by bench. PANHUB local adapt: widened <17 -> <18 for develop v17, see PANHUB-ADAPT.md
+    #"frappe >= 15.0.0 <17.0.0", # Installed and managed by bench.
+    #"erpnext >= 15.0.0 <17.0.0" # Installed and managed by bench.
 ]
 
 [build-system]
@@ -57,7 +57,7 @@ indent-style = "tab"
 docstring-code-format = true
 
 [tool.bench.frappe-dependencies]
-# PANHUB local adapt (2026-12-30): upstream erpnext_china v1.0.39 declares <17.0.0;
-# widened to <18.0.0 so bench accepts frappe/erpnext develop (17.0.0-dev). See PANHUB-ADAPT.md.
-frappe = ">=15.0.0,<18.0.0"
-erpnext = ">=15.0.0,<18.0.0"
+# PANHUB baseline (2026-12-31): stable v16 (frappe v16.69.1 / erpnext v16.64.2);
+# upstream erpnext_china v1.0.39 declaration <17.0.0 restored. See PANHUB-ADAPT.md.
+frappe = ">=15.0.0,<17.0.0"
+erpnext = ">=15.0.0,<17.0.0"
