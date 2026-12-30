@@ -1,0 +1,164 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-12-30 23:30:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "item_code",
+  "item_name",
+  "batch_no",
+  "warehouse",
+  "material_type",
+  "label_size",
+  "copies",
+  "printer",
+  "connection_type",
+  "command_set",
+  "barcode_content",
+  "qr_content",
+  "result",
+  "message"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "label": "编号系列",
+   "fieldtype": "Select",
+   "options": "PL-.#####",
+   "default": "PL-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "item_code",
+   "label": "物料",
+   "fieldtype": "Link",
+   "options": "Item",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "item_name",
+   "label": "品名",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "batch_no",
+   "label": "批次",
+   "fieldtype": "Link",
+   "options": "Batch",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "label": "库位",
+   "fieldtype": "Link",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "material_type",
+   "label": "物料类型",
+   "fieldtype": "Select",
+   "options": "成品\n原料\n辅料\n内包材\n外包材"
+  },
+  {
+   "fieldname": "label_size",
+   "label": "标签尺寸",
+   "fieldtype": "Select",
+   "options": "40x30\n60x40\n100x60\n100x130",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "copies",
+   "label": "份数",
+   "fieldtype": "Int",
+   "default": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "printer",
+   "label": "打印机",
+   "fieldtype": "Link",
+   "options": "Panhub Printer",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "connection_type",
+   "label": "连接类型",
+   "fieldtype": "Select",
+   "options": "蓝牙\nUSB\n网口"
+  },
+  {
+   "fieldname": "command_set",
+   "label": "指令集",
+   "fieldtype": "Select",
+   "options": "TSPL\nESC-POS"
+  },
+  {
+   "fieldname": "barcode_content",
+   "label": "一维码内容",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "qr_content",
+   "label": "二维码内容",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "result",
+   "label": "结果",
+   "fieldtype": "Select",
+   "options": "成功\n失败",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "message",
+   "label": "说明",
+   "fieldtype": "Small Text"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 0,
+ "links": [],
+ "modified": "2026-12-30 23:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Panhub Warehouse",
+ "name": "Panhub Label Print Log",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Stock User",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "naming_series:",
+ "naming_rule": "By \"Naming Series\" field"
+}
