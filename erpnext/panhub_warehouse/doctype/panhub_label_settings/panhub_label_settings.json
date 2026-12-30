@@ -1,0 +1,178 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-12-30 23:30:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "company_name",
+  "size_finished",
+  "size_raw",
+  "size_auxiliary",
+  "size_inner_pack",
+  "size_outer_pack",
+  "show_item_name",
+  "show_item_code",
+  "show_batch",
+  "show_warehouse",
+  "show_qty",
+  "show_date",
+  "enable_barcode",
+  "barcode_source",
+  "enable_qr",
+  "qr_source",
+  "default_copies"
+ ],
+ "fields": [
+  {
+   "fieldname": "company_name",
+   "label": "标签抬头（公司/仓库名）",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "size_finished",
+   "label": "成品默认尺寸",
+   "fieldtype": "Select",
+   "options": "40x30\n60x40\n100x60\n100x130",
+   "default": "100x60"
+  },
+  {
+   "fieldname": "size_raw",
+   "label": "原料默认尺寸",
+   "fieldtype": "Select",
+   "options": "40x30\n60x40\n100x60\n100x130",
+   "default": "100x130"
+  },
+  {
+   "fieldname": "size_auxiliary",
+   "label": "辅料默认尺寸",
+   "fieldtype": "Select",
+   "options": "40x30\n60x40\n100x60\n100x130",
+   "default": "60x40"
+  },
+  {
+   "fieldname": "size_inner_pack",
+   "label": "内包材默认尺寸",
+   "fieldtype": "Select",
+   "options": "40x30\n60x40\n100x60\n100x130",
+   "default": "60x40"
+  },
+  {
+   "fieldname": "size_outer_pack",
+   "label": "外包材默认尺寸",
+   "fieldtype": "Select",
+   "options": "40x30\n60x40\n100x60\n100x130",
+   "default": "100x60"
+  },
+  {
+   "fieldname": "show_item_name",
+   "label": "显示品名",
+   "fieldtype": "Check",
+   "default": 1
+  },
+  {
+   "fieldname": "show_item_code",
+   "label": "显示物料编码",
+   "fieldtype": "Check",
+   "default": 1
+  },
+  {
+   "fieldname": "show_batch",
+   "label": "显示批次",
+   "fieldtype": "Check",
+   "default": 1
+  },
+  {
+   "fieldname": "show_warehouse",
+   "label": "显示库位",
+   "fieldtype": "Check",
+   "default": 1
+  },
+  {
+   "fieldname": "show_qty",
+   "label": "显示数量",
+   "fieldtype": "Check",
+   "default": 1
+  },
+  {
+   "fieldname": "show_date",
+   "label": "显示日期",
+   "fieldtype": "Check",
+   "default": 1
+  },
+  {
+   "fieldname": "enable_barcode",
+   "label": "启用一维码 Code128",
+   "fieldtype": "Check",
+   "default": 1
+  },
+  {
+   "fieldname": "barcode_source",
+   "label": "一维码内容来源",
+   "fieldtype": "Select",
+   "options": "批次号\n物料编码\n托号\n库位\n自定义",
+   "default": "批次号"
+  },
+  {
+   "fieldname": "enable_qr",
+   "label": "启用二维码",
+   "fieldtype": "Check",
+   "default": 1
+  },
+  {
+   "fieldname": "qr_source",
+   "label": "二维码内容来源",
+   "fieldtype": "Select",
+   "options": "批次号\n物料编码\n托号\n库位\n自定义",
+   "default": "批次号"
+  },
+  {
+   "fieldname": "default_copies",
+   "label": "默认打印份数",
+   "fieldtype": "Int",
+   "default": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-30 23:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Panhub Warehouse",
+ "name": "Panhub Label Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Stock User",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

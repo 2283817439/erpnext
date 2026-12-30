@@ -12,10 +12,10 @@ from erpnext.panhub_warehouse import __version__ as MODULE_VERSION
 FEATURES = [
 	{"key": "receiving_pallet", "label": "收货建托（联动分步）", "status": "not_implemented"},
 	{"key": "gs1_sif_copy_code", "label": "进口抄码 GS1/SIF", "status": "not_implemented"},
-	{"key": "label_printing", "label": "标签四档三路打印（蓝牙/USB/网口）", "status": "not_implemented"},
+	{"key": "label_printing", "label": "标签四档三路打印（蓝牙/USB/网口）", "status": "implemented_unverified"},
 	{"key": "putaway", "label": "入库（批次/公斤）", "status": "not_implemented"},
 	{"key": "fifo_picking", "label": "FIFO 强制领料", "status": "not_implemented"},
-	{"key": "pda_scan", "label": "PDA 扫码", "status": "not_implemented"},
+	{"key": "pda_scan", "label": "PDA 扫码", "status": "implemented_unverified"},
 ]
 
 

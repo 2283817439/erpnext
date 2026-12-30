@@ -1,0 +1,6 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    # 骨架期保留 TODO 注释可读性，不把 info 级提示当错误
+    todo: false

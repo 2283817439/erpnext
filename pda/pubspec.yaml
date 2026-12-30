@@ -1,0 +1,32 @@
+name: panhub_pda
+description: "磐枢 PANHUB PDA 安卓壳：扫码作业 / 蓝牙标签打印 / 离线幂等队列（ERPNext develop 二开配套）"
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.19.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  # HTTP 调 ERPNext REST / whitelist 接口
+  http: ^1.2.2
+  # 服务器地址 / session / 离线队列 / 打印机地址的本地持久化
+  shared_preferences: ^2.3.2
+  # PDA 硬件扫码（广播 + 斑马/东集 SDK）：用户 fork，MIT，来源登记见 README.md
+  # TODO(真机/构建时核): fork 默认分支名与 pubspec 所在路径以 fork 实际为准，
+  # 若 fork 内 package 名或目录结构不同，只改这里与 lib/services/scanner_service.dart。
+  flutter_plugin_pda_scanner:
+    git:
+      url: https://github.com/2283817439/flutter_plugin_pda_scanner.git
+      # ref: main   # 需要钉版时取消注释并填 fork 的 commit/tag
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

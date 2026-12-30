@@ -1,0 +1,150 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-12-30 23:30:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "printer_name",
+  "connection_type",
+  "command_set",
+  "default_label_size",
+  "dpi",
+  "enabled",
+  "is_default",
+  "ip_address",
+  "port",
+  "bluetooth_name",
+  "usb_name",
+  "remark"
+ ],
+ "fields": [
+  {
+   "fieldname": "printer_name",
+   "label": "打印机名称",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "connection_type",
+   "label": "连接类型",
+   "fieldtype": "Select",
+   "options": "蓝牙\nUSB\n网口",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "command_set",
+   "label": "指令集",
+   "fieldtype": "Select",
+   "options": "TSPL\nESC-POS",
+   "default": "TSPL",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "default_label_size",
+   "label": "默认标签尺寸",
+   "fieldtype": "Select",
+   "options": "40x30\n60x40\n100x60\n100x130",
+   "default": "60x40"
+  },
+  {
+   "fieldname": "dpi",
+   "label": "分辨率 DPI",
+   "fieldtype": "Select",
+   "options": "203\n300",
+   "default": "203"
+  },
+  {
+   "fieldname": "enabled",
+   "label": "启用",
+   "fieldtype": "Check",
+   "default": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "is_default",
+   "label": "默认打印机",
+   "fieldtype": "Check",
+   "default": 0
+  },
+  {
+   "fieldname": "ip_address",
+   "label": "IP 地址",
+   "fieldtype": "Data",
+   "depends_on": "eval:doc.connection_type=='网口'"
+  },
+  {
+   "fieldname": "port",
+   "label": "端口",
+   "fieldtype": "Int",
+   "default": 9100,
+   "depends_on": "eval:doc.connection_type=='网口'"
+  },
+  {
+   "fieldname": "bluetooth_name",
+   "label": "蓝牙名称",
+   "fieldtype": "Data",
+   "depends_on": "eval:doc.connection_type=='蓝牙'",
+   "description": "BLE 广播名；经典 SPP 蓝牙浏览器不支持，靠 PDA 壳"
+  },
+  {
+   "fieldname": "usb_name",
+   "label": "USB 打印机名（QZ Tray）",
+   "fieldtype": "Data",
+   "depends_on": "eval:doc.connection_type=='USB'"
+  },
+  {
+   "fieldname": "remark",
+   "label": "备注",
+   "fieldtype": "Small Text"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 0,
+ "links": [],
+ "modified": "2026-12-30 23:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Panhub Warehouse",
+ "name": "Panhub Printer",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Stock User",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:printer_name",
+ "title_field": "printer_name"
+}
