@@ -10,6 +10,17 @@
 		</ol>
 		<div v-if="error" class="alert alert-danger">{{ error }}</div>
 		<div v-if="notice" class="alert alert-success">{{ notice }}</div>
+		<div class="alert alert-info" :class="{ 'scan-flash': scanFlash }">
+			扫码枪就绪：按扫码枪扳机或 PDA 物理扫描键即可扫码（不用点相机），
+			扫到物料/批次/库位自动填入第一步。
+			<label class="scan-threshold">
+				识别间隔阈值(ms)
+				<input v-model.number="scanThreshold" type="number" min="10" max="200" @change="onThreshold" />
+			</label>
+			<button class="btn btn-default btn-xs" disabled title="相机扫码为次级入口，本页未接入；请用扫码枪/PDA 物理键">
+				相机扫码（次级，未接入）
+			</button>
+		</div>
 
 		<!-- 第一步 -->
 		<section v-if="step === 1">
@@ -113,10 +124,11 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted, ref } from "vue";
 import Barcode128 from "./Barcode128.vue";
 import QrCode from "./QrCode.vue";
 import { printViaBluetoothBle, printViaBrowser, printViaQzTray } from "./print.js";
+import { attachScanWedge, beep } from "../shared/scan_wedge.js";
 
 const API = "erpnext.panhub_warehouse.label_api.";
 const step = ref(1);
@@ -294,13 +306,95 @@ function restart() {
 	error.value = "";
 }
 
+// ---- 网页全局扫码监听（连线枪/PDA 键盘模式）----
+const scanThreshold = ref(50);
+const scanFlash = ref(false);
+let scanHandle = null;
+
+function onThreshold() {
+	if (scanHandle) scanHandle.detector.setMaxIntervalMs(scanThreshold.value);
+}
+
+async function applyScanResult(d, code) {
+	if (!d || !d.found) {
+		beep(false);
+		error.value = `扫码未识别：${code}（${(d && d.message) || "未找到批次、物料或库位"}）`;
+		return;
+	}
+	beep(true);
+	scanFlash.value = true;
+	setTimeout(() => (scanFlash.value = false), 600);
+	error.value = "";
+	if (d.code_type === "warehouse") {
+		form.value.warehouse = d.warehouse;
+		notice.value = `已扫库位：${d.warehouse}`;
+	} else {
+		form.value.item_code = d.item_code;
+		form.value.item_name = d.item_name || "";
+		batches.value = await call("search_batches", { item_code: d.item_code }).catch(() => []);
+		form.value.batch_no =
+			d.code_type === "batch" ? d.batch_no : batches.value.length ? batches.value[0].batch_no : "";
+		notice.value =
+			d.code_type === "batch"
+				? `已扫批次：${d.batch_no}（${d.item_code}）`
+				: `已扫物料：${d.item_code} ${form.value.item_name}`;
+	}
+	step.value = 1;
+}
+
+async function onGunScan(code) {
+	try {
+		let d;
+		if (window.frappe && window.frappe.call) {
+			d = (await window.frappe.call("erpnext.panhub_warehouse.pda_api.pda_lookup", { code })).message;
+		} else {
+			const res = await fetch("/api/method/erpnext.panhub_warehouse.pda_api.pda_lookup", {
+				method: "POST",
+				headers: { "Content-Type": "application/json", Accept: "application/json" },
+				body: JSON.stringify({ code }),
+			});
+			if (!res.ok) throw new Error(`HTTP ${res.status}`);
+			d = (await res.json()).message;
+		}
+		itemQuery.value = "";
+		warehouseQuery.value = "";
+		await applyScanResult(d, code);
+	} catch (e) {
+		beep(false);
+		error.value = `扫码查询失败：${e.message || e}`;
+	}
+}
+
+onBeforeUnmount(() => {
+	if (scanHandle) scanHandle.detach();
+});
+
 onMounted(async () => {
+	// Desk 首页的全局监听若还在，先卸掉，避免一次扫码双触发
+	if (window.__panhubScanWedge) {
+		window.__panhubScanWedge.detach();
+		window.__panhubScanWedge = null;
+	}
+	scanHandle = attachScanWedge({
+		maxIntervalMs: scanThreshold.value,
+		onScan: onGunScan,
+		onDuplicate: (code) => {
+			notice.value = `重复扫码（冷却中）：${code}`;
+		},
+	});
 	try {
 		const r = await call("get_settings");
 		settings.value = r.settings;
 		sizes.value = r.sizes;
 		materialTypes.value = r.material_types;
 		onMaterialType();
+		// Desk 首页扫码带入（panhub_scan bundle 存 sessionStorage）
+		const pending = sessionStorage.getItem("panhub_pending_scan");
+		if (pending) {
+			sessionStorage.removeItem("panhub_pending_scan");
+			const d = JSON.parse(pending);
+			await applyScanResult(d, d.code);
+		}
 	} catch (e) {
 		error.value = `加载标签设置失败：${e.message || e}`;
 	}
@@ -314,4 +408,7 @@ onMounted(async () => {
 .steps { display: flex; gap: 1rem; list-style: none; padding: 0; color: #888; }
 .steps .active { color: #000; font-weight: bold; }
 .printer-option { font-weight: normal; }
+.scan-threshold { display: inline-block; margin: 0 0.5rem; font-weight: normal; }
+.scan-threshold input { width: 4.5rem; }
+.scan-flash { outline: 3px solid #28a745; }
 </style>

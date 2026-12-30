@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../config/app_config.dart';
 import '../services/bluetooth_printer.dart';
 import '../services/erpnext_client.dart';
+import '../services/scanner_service.dart';
 
 /// 设置页：服务器地址、连通性自检（ping）、蓝牙标签机选择。
 class SettingsPage extends StatefulWidget {
@@ -114,6 +115,21 @@ class _SettingsPageState extends State<SettingsPage> {
             const SizedBox(height: 16),
             SelectableText(_status!),
           ],
+          const Divider(height: 32),
+          Text('两种扫码怎么选', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Text(
+            '硬件扫码插件：${ScannerService.instance.isInitialized ? "已就绪" : "未就绪（${ScannerService.instance.initError ?? "未初始化"}）"}',
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            '1) 用本壳 App：PDA 系统设置里扫描输出选「广播模式」，'
+            '按物理扫描键红线扫码，插件接收广播；键盘楔子输入框兜底也在。\n'
+            '2) 用网页（8105）：扫描输出选「键盘模式/模拟键盘」，'
+            '浏览器打开磐枢仓储/条码标签页后直接按物理扫描键，'
+            '不要点原生 ERPNext 的扫描图标（那是相机扫码）。\n'
+            '3) 超市连线扫码枪：USB 插电脑即键盘，网页同上直接扣扳机。',
+          ),
           for (final d in _devices)
             ListTile(
               title: Text(d.name.isEmpty ? '(无名称)' : d.name),

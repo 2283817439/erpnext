@@ -22,7 +22,12 @@ frappe.pages["panhub-label"].on_page_load = function (wrapper) {
 };
 
 // Desk 兜底：island 未构建/加载失败时明示，并给 Desk 原生入口，不假数据。
+// 兜底时同样挂全局扫码监听（island 在场时由 island 自带监听，不重复挂）。
 function render_fallback($mount) {
+	frappe
+		.require("panhub_scan_wedge.bundle.js")
+		.then(() => window.panhub && window.panhub.mount_scan_wedge && window.panhub.mount_scan_wedge())
+		.catch(() => {});
 	$mount.html(
 		'<div class="alert alert-warning">frappe-ui island 未加载（需 bench build 后生效）。</div>' +
 			'<p>Desk 兜底入口：' +
