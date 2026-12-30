@@ -9,6 +9,13 @@ frappe.pages["panhub-home"].on_page_load = function (wrapper) {
 
 	const $mount = $('<div id="panhub-home-island"></div>').appendTo(page.main);
 
+	// 全局扫码监听：连线扫码枪 / PDA 物理键键盘模式，按扳机即扫，不弹相机。
+	$('<div class="alert alert-info">扫码枪就绪：按扫码枪扳机或 PDA 物理扫描键即可扫码（不用相机）。扫到物料/批次/库位会自动带入条码标签页。</div>').appendTo(page.main);
+	frappe
+		.require("panhub_scan_wedge.bundle.js")
+		.then(() => window.panhub && window.panhub.mount_scan_wedge && window.panhub.mount_scan_wedge())
+		.catch(() => {});
+
 	frappe
 		.require("panhub_home.bundle.js")
 		.then(() => {
