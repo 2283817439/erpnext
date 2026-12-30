@@ -14,7 +14,7 @@
 name: erpnext-panhub
 
 x-app-image: &app_image
-  image: panhub/erpnext:panhub-dev-china1
+  image: panhub/erpnext:panhub-dev-china2
   build:
     context: .
     dockerfile: Containerfile
@@ -81,6 +81,7 @@ services:
         echo "apps.txt:"; cat sites/apps.txt;
         grep -qx erpnext sites/apps.txt || { echo "ERROR: erpnext missing in image apps/ - rebuild: docker compose build"; exit 1; };
         grep -qx erpnext_china sites/apps.txt || { echo "ERROR: erpnext_china missing in image apps/ - stale image, run: docker compose build"; ls -1 apps; exit 1; };
+        ! grep -q erpnexterpnext_china sites/apps.txt || { echo "ERROR: sites/apps.txt malformed (apps glued on one line) - rebuild: docker compose build"; cat sites/apps.txt; exit 1; };
         bench set-config -g db_host "$$DB_HOST";
         bench set-config -gp db_port "$$DB_PORT";
         bench set-config -g redis_cache "redis://$$REDIS_CACHE";
