@@ -1,0 +1,6 @@
+# Shell scripts and container definitions must keep LF endings:
+# CRLF in a shebang makes exec fail with 'no such file or directory'.
+*.sh text eol=lf
+deploy/Containerfile text eol=lf
+deploy/compose.yaml text eol=lf
+deploy/apps.json text eol=lf
