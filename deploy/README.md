@@ -136,3 +136,6 @@ docker compose up -d
 
 `docker compose down` 不删数据（数据在 Docker 卷里）。不要随手加
 `-v`，加了会删站点和数据库；确要从零重来时按上面「清卷重建」做。
+
+> 构建默认不装 Chromium（`INSTALL_CHROMIUM=false`，PDF 走 wkhtmltopdf）；
+> 需要无头 Chromium 时改 compose.yaml 里该 arg 为 `"true"` 再 build。

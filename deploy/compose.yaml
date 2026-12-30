@@ -14,7 +14,7 @@
 name: erpnext-panhub
 
 x-app-image: &app_image
-  image: panhub/erpnext:panhub-dev-china5
+  image: panhub/erpnext:panhub-dev-china6
   build:
     context: .
     dockerfile: Containerfile
@@ -23,6 +23,12 @@ x-app-image: &app_image
       FRAPPE_PATH: https://github.com/frappe/frappe
       PYTHON_VERSION: "3.14"
       NODE_VERSION: "24"
+      # Chromium headless shell is a large apt download and not
+      # needed for PDF (wkhtmltopdf is installed); default off to
+      # avoid build failures on slow networks. Set "true" if a
+      # feature needs headless Chromium (configurator still sets
+      # chromium_path, harmless when absent).
+      INSTALL_CHROMIUM: "false"
     secrets:
       - apps_json
   pull_policy: never
