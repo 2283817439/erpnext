@@ -1,9 +1,14 @@
 # Panhub fresh deployment on ERPNext develop (latest, v17-dev).
 # Written from scratch 2026-12-30. No old PANHUB deployment files reused.
 #
-# Image: built with upstream frappe_docker custom Containerfile (pinned commit),
-#   frappe  = frappe/frappe  branch develop
-#   erpnext = 2283817439/erpnext branch panhub-dev  (see apps.json)
+# Image: built from the LOCAL Containerfile in this directory (based on
+# upstream frappe_docker custom Containerfile, pinned commit b67b770;
+# see Containerfile header for why local). Build context is this
+# deploy/ directory so the vendored app apps/erpnext_china can be
+# COPYed into the bench.
+#   frappe        = frappe/frappe  branch develop
+#   erpnext       = 2283817439/erpnext branch panhub-dev  (see apps.json)
+#   erpnext_china = local source apps/erpnext_china (NOT in apps.json)
 # Host port: 8105 -> frontend nginx 8080.
 
 name: erpnext-panhub
@@ -11,8 +16,8 @@ name: erpnext-panhub
 x-app-image: &app_image
   image: panhub/erpnext:panhub-dev
   build:
-    context: https://github.com/frappe/frappe_docker.git#b67b770dd90dc6062bc6c1c02f1974f2151f9188
-    dockerfile: images/custom/Containerfile
+    context: .
+    dockerfile: Containerfile
     args:
       FRAPPE_BRANCH: develop
       FRAPPE_PATH: https://github.com/frappe/frappe
@@ -63,12 +68,19 @@ services:
     volumes:
       - redis-queue-data:/data
 
+  # Regenerates sites/apps.txt from the bench apps directory, so it
+  # automatically contains frappe, erpnext and erpnext_china (the
+  # latter COPYed into apps/ at image build). The grep checks fail
+  # loudly if a stale image without erpnext_china is used: rebuild.
   configurator:
     <<: *app_image
     entrypoint: ["bash", "-ec"]
     command:
       - >
         ls -1 apps > sites/apps.txt;
+        echo "apps.txt:"; cat sites/apps.txt;
+        grep -qx erpnext sites/apps.txt;
+        grep -qx erpnext_china sites/apps.txt;
         bench set-config -g db_host "$$DB_HOST";
         bench set-config -gp db_port "$$DB_PORT";
         bench set-config -g redis_cache "redis://$$REDIS_CACHE";
@@ -94,6 +106,13 @@ services:
         condition: service_started
     restart: "no"
 
+  # First run: new site with erpnext then erpnext_china installed in
+  # that order (bench new-site accepts repeated --install-app).
+  # Re-run on an existing site: install-app erpnext_china only.
+  # Frappe's installer is idempotent here: if erpnext_china is already
+  # installed it prints "already installed" and exits 0 without
+  # reinstalling, so an older site (created before erpnext_china was
+  # added) picks it up in place and a current site is a no-op.
   create-site:
     <<: *backend
     profiles: ["init"]
@@ -101,16 +120,20 @@ services:
     command:
       - >
         if [ -d "sites/$$SITE_NAME" ]; then
-          echo "site $$SITE_NAME already exists, skip";
+          echo "site $$SITE_NAME already exists, ensuring erpnext_china is installed";
+          bench --site "$$SITE_NAME" install-app erpnext_china;
+          bench --site "$$SITE_NAME" clear-cache;
         else
           bench new-site "$$SITE_NAME"
             --mariadb-user-host-login-scope='%'
             --db-root-password "$$DB_ROOT_PASSWORD"
             --admin-password "$$ADMIN_PASSWORD"
-            --install-app erpnext;
+            --install-app erpnext
+            --install-app erpnext_china;
           bench --site "$$SITE_NAME" set-config developer_mode 1;
           bench --site "$$SITE_NAME" clear-cache;
         fi;
+        bench --site "$$SITE_NAME" list-apps;
         echo "CREATE_SITE_DONE $$SITE_NAME";
     environment:
       SITE_NAME: ${SITE_NAME:-frontend}
