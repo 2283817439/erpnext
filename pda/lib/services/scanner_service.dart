@@ -3,6 +3,26 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_plugin_pda_scanner/pda_utils.dart';
 
+/// 扫码来源（借 LBXScan 结果模型思路新写：内容+来源+时间，见
+/// docs/borrowing-map.md）。相机/相册未接入时只有 hardware/wedge/manual。
+enum ScanSource { hardware, wedge, manual, camera, album }
+
+/// 一次扫码事件。带单调递增序号：同一码重复扫也能触发页面逻辑
+/// （借 GreaterWMS 用时间戳当触发器的思路，但序号不依赖服务端时钟）。
+class ScanEvent {
+  const ScanEvent({
+    required this.code,
+    required this.source,
+    required this.seq,
+    required this.at,
+  });
+
+  final String code;
+  final ScanSource source;
+  final int seq;
+  final DateTime at;
+}
+
 /// PDA 硬件扫码适配层——全工程唯一 import 扫码插件的文件。
 ///
 /// 插件：用户 fork 2283817439/flutter_plugin_pda_scanner（MIT，
@@ -21,22 +41,50 @@ class ScannerService {
 
   static const _tag = 'panhub_scan';
 
-  final _controller = StreamController<String>.broadcast();
+  /// 同码去重冷却：连续扫码时同一标签停在镜头/枪口前不反复上报
+  /// （补 LBXScan/GreaterWMS 连续扫码无去重的缺口）。冷却后重扫有效。
+  static const dedupeWindow = Duration(milliseconds: 800);
+
+  final _controller = StreamController<ScanEvent>.broadcast();
   bool _initialized = false;
+  int _seq = 0;
+  String? _lastCode;
+  DateTime? _lastAt;
   String? initError;
 
-  /// 扫码结果流（已去空白、去空码）。键盘楔子模式不走这里，
-  /// 由扫码页的输入框 onSubmitted 兜底。
-  Stream<String> get scans => _controller.stream;
+  /// 扫码事件流（已去空白、去空码、同码冷却去重）。
+  Stream<ScanEvent> get events => _controller.stream;
   bool get isInitialized => _initialized;
+
+  /// 统一入口：硬件广播、键盘楔子、手动输入、相机、相册都走这里，
+  /// 业务层只订阅 events，不区分来源写两遍。返回是否被接受
+  /// （false = 同码冷却期内重复，页面应提示「重复扫码」而非静默吞）。
+  bool emit(String code, ScanSource source) {
+    final trimmed = code.trim();
+    if (trimmed.isEmpty) return false;
+    final now = DateTime.now();
+    if (trimmed == _lastCode &&
+        _lastAt != null &&
+        now.difference(_lastAt!) < dedupeWindow) {
+      return false;
+    }
+    _lastCode = trimmed;
+    _lastAt = now;
+    _controller.add(ScanEvent(
+      code: trimmed,
+      source: source,
+      seq: ++_seq,
+      at: now,
+    ));
+    return true;
+  }
 
   Future<void> init() async {
     if (_initialized) return;
     try {
       await PdaUtils.init();
       PdaUtils.on(_tag, (String code, PdaDataType type) {
-        final trimmed = code.trim();
-        if (trimmed.isNotEmpty) _controller.add(trimmed);
+        emit(code, ScanSource.hardware);
       });
       _initialized = true;
       initError = null;
