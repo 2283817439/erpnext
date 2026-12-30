@@ -1,0 +1,6 @@
+# Build context is this deploy/ directory (local Containerfile).
+# Never send local secrets or VCS/cache junk into the image build.
+.env
+**/.git
+**/__pycache__
+**/*.pyc

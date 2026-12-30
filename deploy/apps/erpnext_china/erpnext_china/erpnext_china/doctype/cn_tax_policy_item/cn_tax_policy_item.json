@@ -1,0 +1,94 @@
+{
+ "actions": [],
+ "creation": "2026-12-17 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "tax_type",
+  "tax_rate",
+  "effective_from",
+  "effective_to",
+  "output_account",
+  "input_account",
+  "transfer_out_account",
+  "tax_payable_account",
+  "surtax_account",
+  "filing_line_code"
+ ],
+ "fields": [
+  {
+   "fieldname": "tax_type",
+   "fieldtype": "Data",
+   "label": "Tax Type",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tax_rate",
+   "fieldtype": "Percent",
+   "label": "Tax Rate",
+   "precision": "4",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "effective_from",
+   "fieldtype": "Date",
+   "label": "Effective From",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "effective_to",
+   "fieldtype": "Date",
+   "label": "Effective To"
+  },
+  {
+   "fieldname": "output_account",
+   "fieldtype": "Link",
+   "label": "Output Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "input_account",
+   "fieldtype": "Link",
+   "label": "Input Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "transfer_out_account",
+   "fieldtype": "Link",
+   "label": "Transfer Out Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "tax_payable_account",
+   "fieldtype": "Link",
+   "label": "Tax Payable Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "surtax_account",
+   "fieldtype": "Link",
+   "label": "Surtax Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "filing_line_code",
+   "fieldtype": "Data",
+   "label": "Filing Line Code"
+  }
+ ],
+ "grid_page_length": 50,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-17 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "ERPNext China",
+ "name": "CN Tax Policy Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
