@@ -50,6 +50,19 @@ develop_version = "15.x.x-develop"
 app_include_js = "erpnext.bundle.js"
 app_include_css = "erpnext.bundle.css"
 web_include_css = "erpnext-web.bundle.css"
+website_redirects = [
+	{
+		"source": r"/",
+		"target": "/login",
+		"redirect_http_status": 302,
+	},
+	{
+		"source": r"/login",
+		"target": "/panhub-login",
+		"redirect_http_status": 302,
+		"forward_query_parameters": True,
+	}
+]
 email_css = "email_erpnext.bundle.css"
 
 app_include_icons = [

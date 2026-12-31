@@ -1,0 +1,137 @@
+{% from "templates/includes/login/macros.html" import alert_banner %}
+{% extends "templates/web.html" %}
+
+{% block navbar %}
+{% if show_language_picker %}
+	{{ super() }}
+{% endif %}
+{% endblock %}
+
+{% block head_include %}
+	{{ include_style("login.bundle.css") }}
+{% endblock %}
+
+{% block page_content %}
+<main class="panhub-login-page">
+	<section class="panhub-login-intro" aria-label="磐枢企业管理平台">
+		<div class="panhub-brand-lockup">
+			<span class="panhub-brand-mark" aria-hidden="true">磐</span>
+			<div>
+				<strong>磐枢</strong>
+				<span>PANHUB</span>
+			</div>
+		</div>
+		<p class="panhub-login-eyebrow">企业管理平台</p>
+		<h1>让经营流程<br>清晰、有序、可追溯。</h1>
+		<p class="panhub-login-description">{{ brand_description }}</p>
+		<div class="panhub-login-proof" aria-hidden="true">
+			<span>财务协同</span><i></i><span>供应链管理</span><i></i><span>仓储作业</span>
+		</div>
+	</section>
+
+	<section class="panhub-login-card login-content page-card" aria-labelledby="panhub-login-title">
+		<div class="panhub-login-card-heading">
+			<p class="panhub-login-card-eyebrow">欢迎回来</p>
+			<h2 id="panhub-login-title">登录磐枢</h2>
+			<p>请输入您的账号信息以继续</p>
+		</div>
+
+		<section class="for-login">
+			{% if not disable_user_pass_login %}
+			<form class="form-signin form-login" role="form" novalidate>
+				<div class="page-card-body">
+					{{ alert_banner("error") }}
+					<div class="form-group">
+						<label for="login_email">{{ login_label }}</label>
+						<input type="text" id="login_email" class="form-control" placeholder="请输入账号或邮箱" required autofocus autocomplete="username">
+						<p class="field-error"></p>
+					</div>
+					<div class="form-group">
+						<label for="login_password">密码</label>
+						<div class="panhub-password-field">
+							<input type="password" id="login_password" class="form-control" placeholder="请输入密码" required autocomplete="current-password">
+							<svg toggle="#login_password" class="icon icon-sm toggle-password" xmlns="http://www.w3.org/2000/svg" aria-label="显示或隐藏密码"><use href="#icon-eye"></use></svg>
+						</div>
+						<p class="field-error"></p>
+					</div>
+					<div class="panhub-login-options">
+						<a href="#forgot">忘记密码？</a>
+					</div>
+				</div>
+				<div class="page-card-actions">
+					<button class="es-button panhub-login-submit" data-variant="solid" type="submit">登录系统</button>
+				</div>
+			</form>
+			{% else %}
+			<div class="panhub-login-disabled">账号密码登录已停用，请使用管理员配置的其他登录方式。</div>
+			{% endif %}
+
+			{% if ldap_settings and ldap_settings.enabled %}
+			<button class="es-button panhub-login-alt btn-ldap-login" data-variant="outline" type="button">使用 LDAP 登录</button>
+			{% endif %}
+
+			{% if login_with_email_link %}
+			<a href="#login-with-email-link" class="es-button panhub-login-alt btn-login-option btn-login-with-email-link">使用邮件链接登录</a>
+			{% endif %}
+
+			{% if social_login %}
+			<div class="panhub-social-logins">
+				{% for provider in provider_logins %}
+				<a class="es-button panhub-login-alt btn-login-option btn-{{ provider.name }}" href="{{ provider.auth_url }}">
+					{% if provider.icon %}{{ provider.icon }}{% endif %}
+					使用 {{ provider.provider_name }} 登录
+				</a>
+				{% endfor %}
+			</div>
+			{% endif %}
+		</section>
+
+		<section class="for-forgot hide">
+			<form class="form-signin form-forgot" role="form" novalidate>
+				<div class="page-card-body">
+					{{ alert_banner("success") }}
+					{{ alert_banner("error") }}
+					<div class="form-group">
+						<label for="forgot_email">邮箱</label>
+						<input type="email" id="forgot_email" class="form-control" placeholder="请输入注册邮箱" required autocomplete="username">
+						<p class="field-error"></p>
+					</div>
+				</div>
+				<div class="page-card-actions">
+					<button class="es-button panhub-login-submit btn-forgot" data-variant="solid" type="submit" disabled>发送重置链接</button>
+				</div>
+			</form>
+			<a href="#login" class="panhub-login-back">返回登录</a>
+		</section>
+
+		{% if login_with_email_link %}
+		<section class="for-login-with-email-link">
+			<form class="form-signin form-login-with-email-link hide" role="form" novalidate>
+				<div class="page-card-body">
+					{{ alert_banner("success", "请检查您的邮箱。") }}
+					{{ alert_banner("error") }}
+					<div class="form-group">
+						<label for="login_with_email_link_email">邮箱</label>
+						<input type="email" id="login_with_email_link_email" class="form-control" placeholder="请输入注册邮箱" required autocomplete="username">
+						<p class="field-error"></p>
+					</div>
+				</div>
+				<div class="page-card-actions">
+					<button class="es-button panhub-login-submit btn-login-with-email-link" data-variant="solid" type="submit">发送登录链接</button>
+					<a href="#login" class="es-button panhub-login-alt btn-login-option">使用密码登录</a>
+				</div>
+			</form>
+		</section>
+		{% endif %}
+
+		<div class="panhub-login-footer">
+			<span>安全登录 · 权限由管理员统一配置</span>
+			<span>© {{ year }} PANHUB</span>
+		</div>
+	</section>
+</main>
+{% endblock %}
+
+{% block script %}
+<script>{% include "templates/includes/login/login.js" %}</script>
+{% endblock %}

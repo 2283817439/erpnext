@@ -1,0 +1,353 @@
+.page-content-wrapper:has(.panhub-login-page) {
+	.page-breadcrumbs,
+	.page-header-wrapper,
+	.page-footer {
+		display: none;
+	}
+
+	main.container {
+		width: 100%;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.page_content {
+		margin: 0;
+		padding: 0;
+	}
+}
+
+.panhub-login-page {
+	min-height: 100vh;
+	box-sizing: border-box;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(340px, 448px);
+	align-items: center;
+	gap: clamp(40px, 8vw, 132px);
+	padding: clamp(28px, 6vw, 88px) clamp(24px, 9vw, 144px);
+	color: #15253b;
+	background:
+		radial-gradient(ellipse at 18% 12%, rgba(77, 151, 231, 0.15), transparent 34%),
+		radial-gradient(ellipse at 76% 100%, rgba(31, 105, 181, 0.1), transparent 40%),
+		linear-gradient(135deg, #f6f9fd 0%, #edf3f9 100%);
+}
+
+.panhub-login-intro {
+	max-width: 660px;
+	padding: 12px 0;
+}
+
+.panhub-brand-lockup {
+	display: inline-flex;
+	align-items: center;
+	gap: 13px;
+	margin-bottom: clamp(48px, 9vh, 94px);
+
+	> div {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	strong {
+		font-size: 21px;
+		font-weight: 750;
+		letter-spacing: 0.08em;
+		line-height: 1.2;
+	}
+
+	> div span {
+		color: #8090a4;
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.24em;
+	}
+}
+
+.panhub-brand-mark {
+	display: inline-grid;
+	width: 46px;
+	height: 46px;
+	place-items: center;
+	border: 1px solid rgba(255, 255, 255, 0.8);
+	border-radius: 15px;
+	color: #fff;
+	background: linear-gradient(145deg, #267ac4, #14538c);
+	box-shadow: 0 9px 22px rgba(28, 90, 150, 0.2);
+	font-size: 21px;
+	font-weight: 700;
+}
+
+.panhub-login-eyebrow,
+.panhub-login-card-eyebrow {
+	margin: 0 0 16px;
+	color: #256da9;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.18em;
+}
+
+.panhub-login-intro h1 {
+	margin: 0;
+	color: #162b43;
+	font-size: clamp(36px, 4.5vw, 60px);
+	font-weight: 720;
+	letter-spacing: -0.045em;
+	line-height: 1.26;
+}
+
+.panhub-login-description {
+	max-width: 450px;
+	margin: 22px 0 0;
+	color: #687b91;
+	font-size: 16px;
+	line-height: 1.8;
+}
+
+.panhub-login-proof {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin-top: clamp(44px, 8vh, 80px);
+	color: #6c7e92;
+	font-size: 12px;
+
+	i {
+		width: 3px;
+		height: 3px;
+		border-radius: 50%;
+		background: #91a4b8;
+	}
+}
+
+.panhub-login-card {
+	width: 100%;
+	box-sizing: border-box;
+	padding: clamp(30px, 4vw, 46px);
+	border: 1px solid rgba(208, 220, 233, 0.9);
+	border-radius: 22px;
+	background: rgba(255, 255, 255, 0.94);
+	box-shadow: 0 24px 70px rgba(28, 57, 86, 0.11);
+	backdrop-filter: blur(16px);
+}
+
+.panhub-login-card.login-content.page-card {
+	max-width: 448px;
+	margin: 0;
+	padding: clamp(30px, 4vw, 46px);
+	border: 1px solid rgba(208, 220, 233, 0.9);
+	border-radius: 22px;
+	background: rgba(255, 255, 255, 0.94);
+	box-shadow: 0 24px 70px rgba(28, 57, 86, 0.11);
+}
+
+.panhub-login-card-heading {
+	margin-bottom: 28px;
+
+	.panhub-login-card-eyebrow {
+		margin-bottom: 9px;
+	}
+
+	h2 {
+		margin: 0;
+		color: #172c43;
+		font-size: 30px;
+		font-weight: 720;
+		letter-spacing: -0.035em;
+	}
+
+	> p:last-child {
+		margin: 9px 0 0;
+		color: #8090a2;
+		font-size: 13px;
+	}
+}
+
+.panhub-login-card .form-group {
+	margin-bottom: 20px;
+
+	label {
+		display: block;
+		margin-bottom: 8px;
+		color: #30445b;
+		font-size: 13px;
+		font-weight: 650;
+	}
+
+	.form-control {
+		width: 100%;
+		min-height: 48px;
+		box-sizing: border-box;
+		padding: 0 14px;
+		border: 1px solid #d7e1eb;
+		border-radius: 10px;
+		color: #1d3046;
+		background: #fbfcfe;
+		box-shadow: none;
+		font-size: 14px;
+		transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+
+		&:focus {
+			border-color: #438dcc;
+			background: #fff;
+			box-shadow: 0 0 0 3px rgba(54, 130, 194, 0.12);
+			outline: none;
+		}
+
+		&::placeholder {
+			color: #a7b3c0;
+		}
+	}
+
+	.field-error {
+		min-height: 0;
+		margin: 0;
+		color: #c74747;
+		font-size: 12px;
+	}
+}
+
+.panhub-password-field {
+	position: relative;
+
+	.form-control {
+		padding-right: 42px;
+	}
+
+	.toggle-password {
+		position: absolute;
+		top: 50%;
+		right: 13px;
+		transform: translateY(-50%);
+		cursor: pointer;
+		color: #8595a7;
+	}
+}
+
+.panhub-login-options {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: -7px;
+
+	a,
+	a:visited {
+		color: #377fba;
+		font-size: 12px;
+		text-decoration: none;
+	}
+}
+
+.panhub-login-card .page-card-actions {
+	margin-top: 8px;
+}
+
+.panhub-login-submit,
+.panhub-login-alt {
+	width: 100%;
+	min-height: 48px;
+	justify-content: center;
+	border-radius: 10px;
+	font-size: 14px;
+	font-weight: 650;
+}
+
+.panhub-login-submit {
+	border: 0;
+	color: #fff;
+	background: linear-gradient(100deg, #1c67a8, #3289cd);
+	box-shadow: 0 8px 18px rgba(35, 112, 177, 0.2);
+
+	&:hover {
+		filter: brightness(1.04);
+	}
+}
+
+.panhub-login-alt {
+	margin-top: 12px;
+	border: 1px solid #d6e1eb;
+	color: #38516b;
+	background: #fff;
+}
+
+.panhub-social-logins {
+	margin-top: 12px;
+}
+
+.panhub-login-disabled {
+	padding: 14px;
+	border-radius: 10px;
+	color: #53677c;
+	background: #f3f7fa;
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+.panhub-login-back {
+	display: inline-block;
+	margin-top: 20px;
+	color: #377fba;
+	font-size: 13px;
+	text-decoration: none;
+}
+
+.panhub-login-footer {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 30px;
+	padding-top: 18px;
+	border-top: 1px solid #edf1f5;
+	color: #9aa7b4;
+	font-size: 10px;
+}
+
+.panhub-login-page .login-error-banner,
+.panhub-login-page .login-success-banner {
+	margin-bottom: 14px;
+	font-size: 13px;
+}
+
+@media (max-width: 900px) {
+	.panhub-login-page {
+		grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+		gap: 36px;
+		padding-right: 5vw;
+		padding-left: 5vw;
+	}
+
+	.panhub-login-intro h1 {
+		font-size: clamp(34px, 5vw, 48px);
+	}
+}
+
+@media (max-width: 700px) {
+	.panhub-login-page {
+		min-height: 100vh;
+		grid-template-columns: minmax(0, 1fr);
+		align-content: center;
+		gap: 28px;
+		padding: 28px 18px;
+	}
+
+	.panhub-login-intro {
+		padding: 0;
+	}
+
+	.panhub-brand-lockup {
+		margin-bottom: 24px;
+	}
+
+	.panhub-login-intro h1 {
+		font-size: 34px;
+	}
+
+	.panhub-login-description,
+	.panhub-login-proof {
+		display: none;
+	}
+
+	.panhub-login-card {
+		padding: 28px 22px;
+	}
+}
