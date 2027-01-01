@@ -100,6 +100,19 @@ function DockerCheck($name, $dockerArgs, $expect) {
 DockerCheck 'erpnext-china-installed' @('compose', 'exec', '-T', 'backend', 'bench', '--site', $site, 'list-apps', '--format', 'json') '"erpnext_china"'
 DockerCheck 'apps-txt' @('compose', 'exec', '-T', 'backend', 'cat', 'sites/apps.txt') 'erpnext_china'
 
+# 4b) Which commit is the running image built from? Empty means the
+# image was built without APP_COMMIT and may be a stale cache hit
+# (old code). Compare with `git rev-parse --short HEAD` in the repo.
+$prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+Push-Location $PSScriptRoot
+try { $commit = (& docker compose exec -T backend printenv PANHUB_COMMIT 2>$null | Out-String).Trim() } catch { $commit = '' }
+Pop-Location; $ErrorActionPreference = $prev
+if ($commit) {
+    Write-Host "[PASS] image built from commit $commit (compare: git rev-parse --short HEAD)"
+} else {
+    Write-Host '[WARN] PANHUB_COMMIT empty - image built without APP_COMMIT, may be stale cached code; rebuild with APP_COMMIT set'
+}
+
 # 5) Soft check only (WARN, never FAIL): login page already showing
 #    Chinese characters. Before the setup wizard sets the site
 #    language to Chinese this can legitimately be absent even when

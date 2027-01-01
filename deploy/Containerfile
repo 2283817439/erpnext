@@ -220,6 +220,14 @@ RUN cd /home/frappe/frappe-bench && \
 
 FROM base AS backend
 
+# Commit this image was built from (compose passes APP_COMMIT as
+# CACHE_BUST). check.ps1 reads it back from the running backend so
+# a stale cached image is visible instead of silently serving old
+# code. Empty when built without APP_COMMIT.
+ARG CACHE_BUST=""
+ENV PANHUB_COMMIT=${CACHE_BUST}
+LABEL panhub.commit=${CACHE_BUST}
+
 USER frappe
 
 COPY --from=builder --chown=frappe:0 /home/frappe/frappe-bench /home/frappe/frappe-bench

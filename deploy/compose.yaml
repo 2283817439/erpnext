@@ -18,6 +18,10 @@
 name: erpnext-panhub
 
 x-app-image: &app_image
+  # Fixed tag on purpose: a commit-suffixed tag would fall back to
+  # an old image in any shell where APP_COMMIT is not set. Stale
+  # code is prevented by CACHE_BUST below and exposed by the
+  # PANHUB_COMMIT marker check.ps1 reads from the running backend.
   image: panhub/erpnext:panhub-16-china1
   build:
     context: .
@@ -33,6 +37,13 @@ x-app-image: &app_image
       # feature needs headless Chromium (configurator still sets
       # chromium_path, harmless when absent).
       INSTALL_CHROMIUM: "false"
+      # Cache-bust for the bench init layer (apps.json fetches
+      # erpnext by branch name panhub-16, so that layer's command
+      # never changes and Docker would serve the first clone
+      # forever). Pass the commit: set APP_COMMIT to
+      # `git rev-parse --short HEAD` before `docker compose build`.
+      # Only the code layer reruns; apt/base layers stay cached.
+      CACHE_BUST: ${APP_COMMIT:-}
     secrets:
       - apps_json
   pull_policy: never
@@ -141,7 +152,7 @@ services:
           bench --site "$$SITE_NAME" install-app erpnext
           bench --site "$$SITE_NAME" install-app erpnext_china
         else
-          bench new-site "$$SITE_NAME" --db-root-password="$$DB_ROOT_PASSWORD" --admin-password="$$ADMIN_PASSWORD" --mariadb-user-host-login-scope='%' --install-app erpnext --install-app erpnext_china
+          bench new-site "$$SITE_NAME" --db-root-username=root --db-root-password="$$DB_ROOT_PASSWORD" --admin-password="$$ADMIN_PASSWORD" --mariadb-user-host-login-scope='%' --install-app erpnext --install-app erpnext_china
         fi
         bench --site "$$SITE_NAME" set-config developer_mode 1
         bench --site "$$SITE_NAME" clear-cache

@@ -85,6 +85,8 @@ notepad .env
 `DB_ROOT_PASSWORD` 是数据库 root 密码，`ADMIN_PASSWORD` 是登录密码。
 
 ```bat
+cd /d D:\erpnext-panhub
+for /f %i in ('git rev-parse --short HEAD') do set APP_COMMIT=%i
 cd /d D:\erpnext-panhub\deploy
 docker compose build
 docker compose up -d db redis-cache redis-queue configurator
@@ -97,6 +99,10 @@ start http://localhost:8105
 
 说明：
 
+- 构建前必须先设 `APP_COMMIT`（上面那行 `for /f ...`）：代码是按
+  分支名拉的，不带提交号 Docker 会吃缓存、装的还是旧代码；带上后
+  只重跑拉代码那层，系统层继续用缓存。`check.ps1` 会报出镜像里的提交号供核对。更新代码时同样：
+  `git pull` 后重设 `APP_COMMIT` 再 build，不要清卷。
 - 第一次 `docker compose build` 要下载 frappe v16.69.1 与 erpnext
   panhub-16 并构建前端资源（本地 `apps/erpnext_china` 一并装入镜像），
   耗时较长（视网速十几分钟到更久），中途不要关窗口。
