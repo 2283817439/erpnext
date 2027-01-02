@@ -41,3 +41,45 @@ def ping():
 		"user": frappe.session.user if getattr(frappe, "session", None) else None,
 		"features": FEATURES,
 	}
+
+
+@frappe.whitelist()
+def create_pallets_from_receipt(purchase_receipt, bags_per_pallet):
+    """收货建托：在官方 Purchase Receipt 基础上，按每托袋数拆托。
+
+    单据确认后联动建托（联动分步定版）；托盘码 PLT-{物料类别}-{日期}-{序号}，
+    质检默认待检。返回新建托盘清单。
+    """
+    from frappe.utils import nowdate
+
+    bags_per_pallet = int(bags_per_pallet)
+    if bags_per_pallet <= 0:
+        frappe.throw("每托袋数必须大于 0")
+    receipt = frappe.get_doc("Purchase Receipt", purchase_receipt)
+    if receipt.docstatus != 1:
+        frappe.throw("采购入库单未提交确认，不能建托")
+    created = []
+    date_part = nowdate().replace("-", "")[2:]
+    for row in receipt.items:
+        remaining = int(row.qty)
+        while remaining > 0:
+            bags = min(bags_per_pallet, remaining)
+            prefix = f"PLT-{row.item_code}-{date_part}-"
+            seq = frappe.db.count(
+                "Panhub Pallet", {"pallet_code": ["like", prefix + "%"]}) + 1
+            pallet = frappe.get_doc({
+                "doctype": "Panhub Pallet",
+                "pallet_code": f"{prefix}{seq:02d}",
+                "item_code": row.item_code,
+                "batch_no": getattr(row, "batch_no", None),
+                "bag_count": bags,
+                "warehouse": row.warehouse,
+                "quality_status": "待检",
+                "status": "在库",
+                "purchase_receipt": receipt.name,
+                "supplier": receipt.supplier,
+            }).insert()
+            created.append(pallet.pallet_code)
+            remaining -= bags
+    return {"purchase_receipt": receipt.name, "pallets": created,
+            "total_pallets": len(created)}
