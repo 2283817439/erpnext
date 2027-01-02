@@ -78317,3 +78317,9 @@ msgstr "{} {} 已经关联了 {} {}"
 msgid "{} {} is not affecting bank account {}"
 msgstr "{} {}未影响银行账户{}"
 
+
+msgid "Panhub Warehouse"
+msgstr "磐枢仓储"
+
+msgid "PDA Scan Test"
+msgstr "PDA扫码测试"
