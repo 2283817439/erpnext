@@ -7,6 +7,7 @@ import '../config/app_config.dart';
 import '../services/bluetooth_printer.dart';
 import '../services/erpnext_client.dart';
 import '../services/offline_queue.dart';
+import '../services/scan_draft_store.dart';
 import '../services/scanner_service.dart';
 import '../widgets/scan_viewfinder.dart';
 import 'login_page.dart';
@@ -15,12 +16,34 @@ import 'settings_page.dart';
 /// 已扫清单一行（借 GreaterWMS 列表累计思路新写，并补它缺的逐扫累计）：
 /// 同一码再扫不新增行、计数 +1；数量可改，提交前整批确认。
 class ScanEntry {
-  ScanEntry({required this.code, required this.lookup});
+  ScanEntry({
+    required this.code,
+    required this.clientRef,
+    this.lookup,
+    this.scanCount = 1,
+    this.qty = 1,
+    this.error,
+  });
+
+  factory ScanEntry.fromDraft(ScanDraftEntry draft) => ScanEntry(
+        code: draft.code,
+        clientRef: draft.clientRef,
+        lookup: draft.lookupSource == null
+            ? null
+            : LookupResult(
+                source: draft.lookupSource!,
+                data: draft.lookupData,
+              ),
+        scanCount: draft.scanCount,
+        qty: draft.qty,
+        error: draft.error,
+      );
 
   final String code;
+  final String clientRef;
   LookupResult? lookup;
-  int scanCount = 1;
-  double qty = 1;
+  int scanCount;
+  double qty;
   String? error;
 
   String get title {
@@ -29,6 +52,16 @@ class ScanEntry {
     final type = d['code_type'] ?? lookup?.source ?? '';
     return name.toString().isEmpty ? code : '$code · $name（$type）';
   }
+
+  ScanDraftEntry toDraft() => ScanDraftEntry(
+        clientRef: clientRef,
+        code: code,
+        scanCount: scanCount,
+        qty: qty,
+        lookupSource: lookup?.source,
+        lookupData: lookup?.data ?? const {},
+        error: error,
+      );
 }
 
 /// 扫码作业页：取景框状态机（LBXScan 思路）+ 已扫清单累计/数量确认/
@@ -36,10 +69,16 @@ class ScanEntry {
 /// 硬件广播扫码为主，键盘楔子/手动输入兜底；相机与相册识别未接入，
 /// 按钮明示禁用，不伪造功能。
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.config, required this.queue});
+  const HomePage({
+    super.key,
+    required this.config,
+    required this.queue,
+    required this.draftStore,
+  });
 
   final AppConfig config;
   final OfflineQueue queue;
+  final ScanDraftStore draftStore;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -51,6 +90,7 @@ class _HomePageState extends State<HomePage> {
   StreamSubscription<ScanEvent>? _scanSub;
 
   final List<ScanEntry> _entries = [];
+  Future<void> _draftWriteTail = Future<void>.value();
   String? _status;
   bool _busy = false;
   bool _continuous = true;
@@ -62,13 +102,37 @@ class _HomePageState extends State<HomePage> {
   int get _pending => widget.queue.list().length;
   int get _totalScans => _entries.fold(0, (s, e) => s + e.scanCount);
 
+  Future<void> _persistDraft() {
+    final snapshot = _entries.map((entry) => entry.toDraft()).toList();
+    _draftWriteTail = _draftWriteTail
+        .catchError((Object _) {})
+        .then((_) async {
+          try {
+            await widget.draftStore.save(snapshot);
+          } catch (error) {
+            if (mounted) {
+              setState(() => _status = '本地扫码草稿保存失败：$error');
+            }
+          }
+        });
+    return _draftWriteTail;
+  }
+
   @override
   void initState() {
     super.initState();
+    _entries.addAll(widget.draftStore.list().map(ScanEntry.fromDraft));
+    if (widget.draftStore.loadError != null) {
+      _status = '${widget.draftStore.loadError}；原始数据已保留，请勿清除应用数据';
+    } else if (_entries.isNotEmpty) {
+      _status = '已恢复上次未确认清单：${_entries.length} 种、$_totalScans 件';
+    }
     _scanSub = ScannerService.instance.events.listen(_onEvent);
     if (!ScannerService.instance.isInitialized) {
-      _status = '硬件扫码未就绪（${ScannerService.instance.initError ?? '未初始化'}），'
+      final scannerStatus =
+          '硬件扫码未就绪（${ScannerService.instance.initError ?? '未初始化'}），'
           '可用键盘楔子/手动输入兜底';
+      _status = _status == null ? scannerStatus : '$_status；$scannerStatus';
     }
   }
 
@@ -102,15 +166,20 @@ class _HomePageState extends State<HomePage> {
         _vfState = ViewfinderState.success;
       });
       _feedback(ok: true);
+      await _persistDraft();
       _resetViewfinder();
       return;
     }
-    final entry = ScanEntry(code: event.code);
+    final entry = ScanEntry(
+      code: event.code,
+      clientRef: OfflineQueue.newClientRef(),
+    );
     setState(() {
       _entries.insert(0, entry);
       _busy = true;
       _status = '查询中：${event.code}';
     });
+    await _persistDraft();
     try {
       final result = await _client.lookup(event.code);
       if (!mounted) return;
@@ -138,6 +207,7 @@ class _HomePageState extends State<HomePage> {
     } finally {
       if (mounted) {
         setState(() => _busy = false);
+        await _persistDraft();
         _wedgeFocus.requestFocus();
         _resetViewfinder();
       }
@@ -208,6 +278,7 @@ class _HomePageState extends State<HomePage> {
         _status = '已移除：${first.code}';
       }
     });
+    unawaited(_persistDraft());
   }
 
   /// 整批确认：清单逐行入离线队列（各自 client_ref），再批量同步。
@@ -232,20 +303,25 @@ class _HomePageState extends State<HomePage> {
     );
     if (ok != true) return;
     for (final e in _entries) {
-      await widget.queue.enqueue('scan_confirm', {
-        'code': e.code,
-        'scan_count': e.scanCount,
-        'qty': e.qty,
-        'code_type': e.lookup?.data['code_type'],
-        'item_code': e.lookup?.data['item_code'],
-        'batch_no': e.lookup?.data['batch_no'],
-        'warehouse': e.lookup?.data['warehouse'],
-      });
+      await widget.queue.enqueue(
+        'scan_confirm',
+        {
+          'code': e.code,
+          'scan_count': e.scanCount,
+          'qty': e.qty,
+          'code_type': e.lookup?.data['code_type'],
+          'item_code': e.lookup?.data['item_code'],
+          'batch_no': e.lookup?.data['batch_no'],
+          'warehouse': e.lookup?.data['warehouse'],
+        },
+        clientRef: e.clientRef,
+      );
     }
     setState(() {
       _entries.clear();
       _status = '本批已入队，尝试同步…';
     });
+    await _persistDraft();
     await _flush();
   }
 
@@ -297,8 +373,11 @@ class _HomePageState extends State<HomePage> {
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (_) =>
-            LoginPage(config: widget.config, queue: widget.queue),
+        builder: (_) => LoginPage(
+          config: widget.config,
+          queue: widget.queue,
+          draftStore: widget.draftStore,
+        ),
       ),
     );
   }
@@ -415,9 +494,10 @@ class _HomePageState extends State<HomePage> {
                       children: [
                         IconButton(
                           icon: const Icon(Icons.remove),
-                          onPressed: () => setState(() {
-                            if (e.qty > 0) e.qty--;
-                          }),
+                          onPressed: () {
+                            if (e.qty > 0) setState(() => e.qty--);
+                            unawaited(_persistDraft());
+                          },
                         ),
                         Expanded(
                           child: TextFormField(
@@ -427,13 +507,18 @@ class _HomePageState extends State<HomePage> {
                                 decimal: true),
                             decoration: const InputDecoration(
                                 labelText: '数量', isDense: true),
-                            onChanged: (v) =>
-                                e.qty = double.tryParse(v) ?? e.qty,
+                            onChanged: (v) {
+                              e.qty = double.tryParse(v) ?? e.qty;
+                              unawaited(_persistDraft());
+                            },
                           ),
                         ),
                         IconButton(
                           icon: const Icon(Icons.add),
-                          onPressed: () => setState(() => e.qty++),
+                          onPressed: () {
+                            setState(() => e.qty++);
+                            unawaited(_persistDraft());
+                          },
                         ),
                       ],
                     ),

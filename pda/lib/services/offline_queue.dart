@@ -109,14 +109,27 @@ class OfflineQueue {
   }
 
   Future<QueuedOperation> enqueue(
-      String type, Map<String, dynamic> payload) async {
+    String type,
+    Map<String, dynamic> payload, {
+    String? clientRef,
+  }) async {
+    final requestedRef = clientRef?.trim();
+    if (requestedRef != null && requestedRef.isEmpty) {
+      throw ArgumentError.value(clientRef, 'clientRef', '不能为空');
+    }
+    final items = list();
+    if (requestedRef != null) {
+      for (final existing in items) {
+        if (existing.clientRef == requestedRef) return existing;
+      }
+    }
     final op = QueuedOperation(
-      clientRef: newClientRef(),
+      clientRef: requestedRef ?? newClientRef(),
       type: type,
       payload: payload,
       createdAt: DateTime.now(),
     );
-    final items = list()..add(op);
+    items.add(op);
     await _save(items);
     return op;
   }

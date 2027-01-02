@@ -3,14 +3,21 @@ import 'package:flutter/material.dart';
 import '../config/app_config.dart';
 import '../services/erpnext_client.dart';
 import '../services/offline_queue.dart';
+import '../services/scan_draft_store.dart';
 import 'home_page.dart';
 
 /// 登录页：服务器地址 + ERPNext 账号，调 /api/method/login 建 session。
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key, required this.config, required this.queue});
+  const LoginPage({
+    super.key,
+    required this.config,
+    required this.queue,
+    required this.draftStore,
+  });
 
   final AppConfig config;
   final OfflineQueue queue;
+  final ScanDraftStore draftStore;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -49,8 +56,11 @@ class _LoginPageState extends State<LoginPage> {
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (_) =>
-              HomePage(config: widget.config, queue: widget.queue),
+          builder: (_) => HomePage(
+            config: widget.config,
+            queue: widget.queue,
+            draftStore: widget.draftStore,
+          ),
         ),
       );
     } catch (e) {

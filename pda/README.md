@@ -7,7 +7,7 @@ ERPNext 稳定版 v16 二开（主仓 `2283817439/erpnext`，分支 `panhub-16`�
 
 - 登录：服务器地址设置 + `POST /api/method/login` session（sid cookie），
   写请求带 `X-Frappe-CSRF-Token`（登录后取，取不到不带）。
-- 扫码作业：硬件广播扫码（插件）+ 键盘楔子/手工输入兜底 → 查询物料/批次。
+- 扫码作业：硬件广播扫码（插件）+ 键盘楔子/手工输入兜底 → 查询物料/批次；未确认清单本地持久化，重启后可恢复。
 - 蓝牙打印标签：取服务端标签原始指令 base64 → 解码 → SPP/BLE 原样写入。
 - 离线队列：作业先入队（`client_ref` 幂等）再同步，断网留在队列重试。
 
@@ -41,13 +41,14 @@ pda/
 │   ├── services/
 │   │   ├── erpnext_client.dart   # login session、查询、标签指令、作业提交
 │   │   ├── offline_queue.dart    # client_ref 幂等离线队列
+│   │   ├── scan_draft_store.dart # 未确认扫码清单持久化/恢复
 │   │   ├── scanner_service.dart  # 扫码插件唯一适配层
 │   │   └── bluetooth_printer.dart# 蓝牙 MethodChannel Dart 侧
 │   └── pages/                    # 登录 / 扫码作业 / 设置
 ├── android/app/src/main/
 │   ├── AndroidManifest.xml       # 权限模板（网络/蓝牙，明文 HTTP）
 │   └── kotlin/com/panhub/pda/MainActivity.kt  # SPP/BLE 原生通道
-└── test/offline_queue_test.dart
+└── test/                         # 离线队列与扫码草稿测试
 ```
 
 `android/` 只有最小模板，不是完整 gradle 工程——用 `flutter create` 补全（下节）。

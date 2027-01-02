@@ -25,6 +25,27 @@ void main() {
     expect(items.single.payload['code'], 'ABC123');
   });
 
+  test('扫码草稿重试入队复用 client_ref，不产生重复操作', () async {
+    SharedPreferences.setMockInitialValues({});
+    final queue = await OfflineQueue.load();
+
+    await queue.enqueue(
+      'scan_confirm',
+      {'code': 'ABC123', 'scan_count': 2},
+      clientRef: 'pda-stable-ref',
+    );
+    await queue.enqueue(
+      'scan_confirm',
+      {'code': 'ABC123', 'scan_count': 2},
+      clientRef: 'pda-stable-ref',
+    );
+
+    final items = queue.list();
+    expect(items, hasLength(1));
+    expect(items.single.clientRef, 'pda-stable-ref');
+    expect(items.single.payload['scan_count'], 2);
+  });
+
   test('服务器地址规范化', () {
     expect(AppConfig.normalizeServerUrl('192.168.1.10:8105/'),
         'http://192.168.1.10:8105');
